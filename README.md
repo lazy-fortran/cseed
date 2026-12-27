@@ -1,17 +1,17 @@
 # cseed
 
-A C compiler that builds itself from a few bytes, on the way to TinyCC and GCC. No other C compiler is needed.
+A C compiler that builds itself from a few bytes, on the way to GCC. No other C compiler is needed.
 
 | Step | Written in | Translates | State |
 |---|---|---|---|
 | [fortseed](https://github.com/lazy-fortran/fortseed): seed, A1, A2, F0 | bytes, assembly | the Fortran of F0 | runs on three processors |
 | C1, [c1.f90](c1.f90) | Fortran of F0, 2,300 tokens and the common 5,200 | the C of `c2.c` | runs, builds C2 |
 | C2, [c2.c](c2.c) | C, 9,300 tokens | a subset of C, itself | runs, translates itself |
-| C3 … | C | what TinyCC needs | open |
-| TinyCC 0.9.27, downloaded | C, 133,600 tokens for x86 | C | |
-| GCC 4.0.4, downloaded, then newer ones | C | C and C++ | |
+| C3, [c3/](c3) | C, 4,400 lines | C as GCC 4.0.4 and TinyCC use it, itself | runs, translates itself |
+| GCC 4.0.4, downloaded, then newer ones | C | C and C++ | its compiler `cc1` runs, assembler, linker and libraries open |
 
-[ffc](https://github.com/lazy-fortran/ffc) already goes from Fortran to GCC 4.0.4. cseed shows the same for C alone, and gives the languages that need C a start without ffc.
+[ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other: `cc1` built by C3 and `cc1` built by ffc write the same assembly for
+the C files of GCC 4.0.4.
 
 ## C1
 
@@ -23,9 +23,21 @@ It knows only what `c2.c` uses: functions, single variables, arrays outside of f
 It knows `int`, `long`, `char`, pointers, arrays, `struct`, `enum`, functions, `if`, `while`, `for`, `switch` and `sizeof`, and compares arguments with the function. With `#pragma checked` in the first line
 every index is checked and arithmetic with pointers is rejected. It has no preprocessor.
 
-## What TinyCC needs in addition
+## C3
 
-Counted in the source of version 0.9.27: a preprocessor, function pointers, `static`, `typedef`, unsigned types, `union` (22 lines), bit fields (3), functions with variable arguments (14), `long double` (16), and a small C library.
+It knows C90 and what the two programs use of C99 and GNU C: `long long`, `inline`, arrays with a length that the program calculates, `__attribute__` as a word without effect. The files stand in the order `text`, `numbers`,
+`preprocessor`, `types`, `output`, `expressions`, `declarations`, `statements`, `main` and are one text for C2.
+
+- Input is one C file, or a `tar` archive. Its first file then holds the commands: `-I FOLDER`, `-D NAME=VALUE`, names of C files, `-N` to forget folders and definitions, `-E` for the tokens behind the preprocessor. Output is A2.
+- The C library is that of [fortrt](https://github.com/lazy-fortran/fortrt), downloaded at a fixed commit.
+- A2 has no real numbers, so `numbers.c` calculates them with whole numbers. It is a part of C3 and of each translated program. `long double` takes 16 bytes as usual, but is calculated with 53 bits instead of 64.
+- `#pragma checked` checks the index of arrays whose length is known, not of arrays that are arguments.
+- Rejected are functions inside of functions, statements as expressions, compound literals, complex numbers and vectors.
+
+## TinyCC as a test
+
+TinyCC 0.9.27 is a large program that GCC does not need, but that shows errors within seconds. The Makefile downloads it and repairs two places of its linker with `sed`. C3 translates it, this TinyCC translates itself,
+and the result does so once more. Both object files are equal, on every processor, and equal to that of a TinyCC built by the usual compiler.
 
 ## Run it
 
@@ -34,15 +46,15 @@ make -j4 test                 # for this computer: x86-64, ARM64 (aarch64) or RI
 make -j4 test ARCH=riscv64    # for another processor, with qemu-user
 ```
 
-The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a fixed commit and builds C1, C2 and C2 with itself. The test also builds C2 with the usual C compiler. That one has to write the same
+The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a fixed commit and builds C1, C2, C3, and the last two again with themselves. The test also builds C2 and C3 with the usual C compiler. These have to write the same
 bytes, so a hidden error in one of the two ways would show. `tests/`
 holds programs, in `tests/c1/` those for C1, whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped.
 
 ## Plan
 
-1. C2 grows by files for the list above until it translates TinyCC. Another stage is added only if it saves more lines than it costs.
-2. TinyCC translates itself, then GCC 4.0.4, and the result is compared with that of ffc.
+1. Assembler and linker (binutils 2.17) and the libraries of GCC 4.0.4 with C3. Then GCC translates itself, and the result is compared with that of ffc.
+2. The newer versions of GCC follow from there.
 
-Open: `long double` without real numbers in A2, checked C as the language of the later files, our own C library or that of ffc, TinyCC on RISC-V and ARM64.
+Open: programs of more than 1 MB on RISC-V, where a call does not reach further.
 
 Rules that all languages share: [fortseed](https://github.com/lazy-fortran/fortseed#rules-for-all-of-them). MIT licence.

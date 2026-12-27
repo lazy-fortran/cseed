@@ -1,0 +1,76 @@
+! For programs translated by C3, in addition to runtime.a2 of fortseed
+:x_copy                       ! t2 bytes from t0 to t1, then t0 = t1
+copy t5 t1
+set t4 8
+:x_copy_8
+jump_less t2 t4 x_copy_1
+load64 t3 t0 0
+store64 t3 t1 0
+add_number t0 8
+add_number t1 8
+add_number t2 fffffff8
+jump x_copy_8
+:x_copy_1
+jump_is t2 0 x_copied
+load8 t3 t0 0
+store8 t3 t1 0
+add_number t0 1
+add_number t1 1
+add_number t2 ffffffff
+jump x_copy_1
+:x_copied
+copy t0 t5
+return
+:x_clear                      ! t2 bytes from t1 on become 0
+set t3 0
+set t4 8
+:x_clear_8
+jump_less t2 t4 x_clear_1
+store64 t3 t1 0
+add_number t1 8
+add_number t2 fffffff8
+jump x_clear_8
+:x_clear_1
+jump_is t2 0 x_cleared
+store8 t3 t1 0
+add_number t1 1
+add_number t2 ffffffff
+jump x_clear_1
+:x_cleared
+return
+! Names that the library in C uses
+:f__ffc_read_byte
+jump f_get_byte
+:f__ffc_write_byte
+jump f_put_byte
+:f__ffc_write_error_byte
+jump f_put_error_byte
+:f__ffc_stop_program
+jump f_stop
+:f__ffc_get_memory
+stack_to t3
+load64 t0 t3 8
+load64 t1 t6 0
+load64 t1 t1 18
+call_address t1
+return
+! setjmp and longjmp. The place: frame of the calling procedure, address to go on, stack pointer
+:f__ffc_save_place
+stack_to t0
+load64 t1 t0 8
+store64 t7 t1 0
+load64 t2 t0 0
+store64 t2 t1 8
+add_number t0 8
+store64 t0 t1 10
+set t0 0
+return
+:f__ffc_restore_place         ! (place, value)
+stack_to t0
+load64 t1 t0 8
+load64 t0 t0 10
+load64 t7 t1 0
+load64 t2 t1 10
+stack_from t2
+load64 t2 t1 8
+jump_address t2
