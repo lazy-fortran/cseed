@@ -19,6 +19,7 @@ int arguments, a_first[ARGUMENTS], a_type[ARGUMENTS], a_end[ARGUMENTS], a_result
 
 int got, got_flags;                    /* present token */
 int checked;                           /* #pragma checked: every index of an array with a known length is checked */
+int is_runtime;                        /* "#pragma runtime": functions for the runtime, without the beginning of a program */
 int parsed, p_name[PARSED], p_line[PARSED], p_file[PARSED];
 
 /* ------ Tokens of a file */
@@ -669,7 +670,11 @@ void directive()                       /* at stands on the # */
       file = n_file[word];
     }
   } else if (word == W_PRAGMA) {
-    if (on_line() && word_of_line() == W_CHECKED) checked = 1;
+    if (on_line()) {
+      word = word_of_line();
+      if (word == W_CHECKED) checked = 1;
+      if (word == W_RUNTIME) is_runtime = 1;
+    }
   } else if (word == W_ERROR) {
     error(sizeof("#error"), "#error");
   }

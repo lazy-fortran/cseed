@@ -29,15 +29,16 @@ It knows C90 and what the two programs use of C99 and GNU C: `long long`, `inlin
 `preprocessor`, `types`, `output`, `expressions`, `declarations`, `statements`, `main` and are one text for C2.
 
 - Input is one C file, or a `tar` archive. Its first file then holds the commands: `-I FOLDER`, `-D NAME=VALUE`, names of C files, `-N` to forget folders and definitions, `-E` for the tokens behind the preprocessor. Output is A2.
+- [steps](steps) builds C3 from the seed inside [FortOS](https://github.com/lazy-fortran/fortos), where it can translate GCC in the place of ffc.
 - The C library is that of [fortrt](https://github.com/lazy-fortran/fortrt), downloaded at a fixed commit.
-- A2 has no real numbers, so `numbers.c` calculates them with whole numbers. It is a part of C3 and of each translated program. `long double` takes 16 bytes as usual, but is calculated with 53 bits instead of 64.
+- A2 has no real numbers, so `numbers.c` calculates them with whole numbers. It is a part of C3, and `#pragma runtime` makes it a part of the runtime of all other programs. `long double` takes 16 bytes as usual, but is calculated with 53 bits instead of 64.
 - `#pragma checked` checks the index of arrays whose length is known, not of arrays that are arguments.
 - Rejected are functions inside of functions, statements as expressions, compound literals, complex numbers and vectors.
 
 ## TinyCC as a test
 
 TinyCC 0.9.27 is a large program that GCC does not need, but that shows errors within seconds. The Makefile downloads it and repairs two places of its linker with `sed`. C3 translates it, this TinyCC translates itself,
-and the result does so once more. Both object files are equal, on every processor, and equal to that of a TinyCC built by the usual compiler.
+and the result does so once more. Both object files are equal, on every processor, and on x86-64 equal to that of a TinyCC built by the usual compiler.
 
 ## Run it
 

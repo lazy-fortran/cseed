@@ -3,9 +3,11 @@
 FORTRT_COMMIT := d7f7c1e8c27cb29996352b7e31c7be925a86b6e1
 FORTRT ?= build/fortrt-$(FORTRT_COMMIT)
 C3 := $(patsubst %,c3/%.c,text numbers preprocessor types output expressions declarations statements main)
+T3 := $(B)/tests/c3
 RUNTIME = $(FORTSEED)/runtime.a2 c3/runtime.a2
 LIBRARY := $(patsubst %,library/%.c,start files memory sort text numbers math time)
-ASSEMBLE = cat $@.a2 $(RUNTIME) | $(RUN) $(S)/a2 > $@.new && mv $@.new $@
+# $(1) = numbers.a2, but not for C3, which has these functions itself
+assemble = cat $@.a2 $(RUNTIME) $(1) | $(RUN) $(S)/a2 > $@.new && mv $@.new $@
 
 build/fortrt-$(FORTRT_COMMIT)/c/start.c:
 	@mkdir -p build/fortrt-$(FORTRT_COMMIT)
@@ -15,13 +17,16 @@ build/fortrt-$(FORTRT_COMMIT)/c/start.c:
 
 $(B)/c3-by-c2: $(C3) $(B)/c2 c3/runtime.a2
 	cat $(C3) | $(RUN) $(B)/c2 > $@.a2
-	$(ASSEMBLE)
+	$(call assemble)
 $(B)/c3: $(B)/c3-by-c2
 	cat $(C3) | $(RUN) $< > $@.a2
-	$(ASSEMBLE)
+	$(call assemble)
 build/host-c3: $(C3) host.c
 	cat $(C3) > build/c3.c
 	$(CC) -O2 -w -fwrapv -o $@ build/c3.c host.c
+# Real numbers, for the runtime of all other programs
+$(B)/numbers.a2: c3/runtime.c c3/numbers.c $(B)/c3
+	cat c3/runtime.c c3/numbers.c | $(RUN) $(B)/c3 > $@.new && mv $@.new $@
 $(B)/same-c3: $(B)/c3 build/host-c3
 	cat $(C3) | $(RUN) $< | cmp - $<.a2
 	cat $(C3) | build/host-c3 | cmp - $<.a2
@@ -31,29 +36,28 @@ $(B)/same-c3: $(B)/c3 build/host-c3
 # $(1) = name of the first file, $(2) = its content, $(3) = other files
 define pack =
 @rm -rf $@.files && mkdir -p $@.files
-@ln -s $(abspath $(3)) $(abspath c3) $@.files/
+@ln -s $(abspath $(3)) $@.files/
 @ln -s $(abspath $(FORTRT)/c) $@.files/library
 @printf '%s' '$(strip $(2))' > $@.files/$(1)
 @cd $@.files && tar --format=ustar --owner=0 --group=0 --mtime=@0 -chf ../$(@F).tar $(1) `ls | grep -vx $(1)`
 endef
 
-T3 := $(B)/tests/c3
 $(T3)/rejected_%.passed: tests/c3/rejected_%.c $(B)/c3
 	@mkdir -p $(@D)
 	$(RUN) $(B)/c3 < $< > /dev/null 2> $@.error; test $$? = 1
 	@test -s $@.error
 	@touch $@
-$(T3)/stopped_%.passed: tests/c3/stopped_%.c $(B)/c3
+$(T3)/stopped_%.passed: tests/c3/stopped_%.c $(B)/numbers.a2 $(B)/c3
 	@mkdir -p $(@D)
 	$(RUN) $(B)/c3 < $< > $@.a2
-	$(ASSEMBLE)
+	$(call assemble,$(B)/numbers.a2)
 	$(RUN) $@ < /dev/null 2> $@.error; test $$? = 2
 	@test -s $@.error
 	@touch $@
-$(T3)/%.program: tests/c3/%.c $(B)/c3 $(FORTRT)/c/start.c
-	$(call pack,commands,-I library/include $*.c c3/numbers.c $(LIBRARY),$<)
+$(T3)/%.program: tests/c3/%.c $(B)/numbers.a2 $(B)/c3 $(FORTRT)/c/start.c
+	$(call pack,commands,-I library/include $*.c $(LIBRARY),$<)
 	$(RUN) $(B)/c3 < $@.tar > $@.a2
-	$(ASSEMBLE)
+	$(call assemble,$(B)/numbers.a2)
 $(T3)/%.passed: $(T3)/%.program tests/c3/%.expected
 	(printf 'program' > $@.arguments; tar --format=ustar -cf $@.tar -C $(@D) $(@F).arguments; \
 	 $(RUN) $< < $@.tar > $@.result; status=$$?; tar -xOf $@.result ./- 2> /dev/null || tar -xOf $@.result -- -; echo "status $$status") > $@.output

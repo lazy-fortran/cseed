@@ -1,0 +1,21 @@
+! From the seed to C3 inside FortOS, by its program for lists of steps. The Makefile does the same on Linux.
+! C3 then stands in the place of the C mode of ffc: the step "compile" uses it
+translate bin/a1 seed fortseed/x86_64/a1.hex
+translate bin/a2 a1 fortseed/x86_64/instructions.a1 fortseed/a2.a2 fortseed/x86_64/table.a2
+translate bin/a2 a2 fortseed/a2.a2 fortseed/x86_64/table.a2
+translate bin/f0 a2 fortseed/f0.a2
+translate c1.a2 f0 fortseed/first_stage.f90 fortseed/small_language.f90 c1.f90
+translate bin/c1 a2 c1.a2 fortseed/f0_runtime.a2 fortseed/runtime.a2
+translate c2.a2 c1 c2.c
+translate bin/c2 a2 c2.a2 fortseed/runtime.a2
+translate c2.a2 c2 c2.c
+translate bin/c2 a2 c2.a2 fortseed/runtime.a2
+set c3 c3/text.c c3/numbers.c c3/preprocessor.c c3/types.c c3/output.c c3/expressions.c c3/declarations.c c3/statements.c c3/main.c
+translate c3.a2 c2 $c3
+translate bin/c_to_a2 a2 c3.a2 fortseed/runtime.a2 c3/runtime.a2
+translate c3.a2 c_to_a2 $c3
+translate bin/c_to_a2 a2 c3.a2 fortseed/runtime.a2 c3/runtime.a2
+translate numbers.a2 c_to_a2 c3/runtime.c c3/numbers.c
+translate copy.a2 c2 c3/copy.c
+translate bin/copy a2 copy.a2 fortseed/runtime.a2
+translate bin/program_start.a2 copy c3/start.a2 fortseed/runtime.a2 c3/runtime.a2 numbers.a2

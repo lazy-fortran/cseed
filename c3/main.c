@@ -86,9 +86,14 @@ void write_objects()
 void translate(int number)
 {
   int i;
-  if (labels == 0) out(sizeof("jump memory\n"), "jump memory\n");
   basic_types();
   preprocess(number);
+  if (is_runtime) {                    /* its variables and labels are apart from those of the program */
+    globals = 256;
+    labels = __bit(30);
+  } else if (labels == 0) {
+    out(sizeof("jump memory\n"), "jump memory\n");
+  }
   go_to(0);
   while (token != 0) {
     if (!take(W_SEMICOLON) && declaration(0)) {
@@ -209,8 +214,8 @@ int main()
               "if else while do for switch case default break continue return goto sizeof ");
   enter_words(sizeof("__builtin_va_list __builtin_va_start __builtin_va_arg __builtin_constant_p __builtin_offsetof "),
               "__builtin_va_list __builtin_va_start __builtin_va_arg __builtin_constant_p __builtin_offsetof ");
-  enter_words(sizeof("define undef include ifdef ifndef elif endif error line pragma defined __VA_ARGS__ __LINE__ __FILE__ checked __func__ main _ffc_start 0 1 "),
-              "define undef include ifdef ifndef elif endif error line pragma defined __VA_ARGS__ __LINE__ __FILE__ checked __func__ main _ffc_start 0 1 ");
+  enter_words(sizeof("define undef include ifdef ifndef elif endif error line pragma defined __VA_ARGS__ __LINE__ __FILE__ checked runtime __func__ main _ffc_start 0 1 "),
+              "define undef include ifdef ifndef elif endif error line pragma defined __VA_ARGS__ __LINE__ __FILE__ checked runtime __func__ main _ffc_start 0 1 ");
   enter_words(sizeof("__real_multiply __real_divide __real_add __real_subtract __real_less __real_less_equal __real_equal __real_round "),
               "__real_multiply __real_divide __real_add __real_subtract __real_less __real_less_equal __real_equal __real_round ");
   enter_words(sizeof("__real_from_single __real_to_single __real_from_whole __real_from_unsigned __real_to_whole __real_to_unsigned "),
@@ -228,6 +233,11 @@ int main()
     commands();
   }
   if (only_tokens) return 0;
+  if (is_runtime) {
+    flush();
+    limit(globals, 512);
+    return 0;
+  }
   write_start();
   write_objects();
   return 0;

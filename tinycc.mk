@@ -24,12 +24,12 @@ $T/tcc.c: $T.tar.bz2 $(FORTRT)/c/start.c
 t_archive = tar --format=ustar -chf $@.tar -C $(@D) $(1) -C $(abspath $T) `cd $T && ls *.c *.h *.def` lib library c3 $(2)
 
 # TinyCC translated by C3
-$(B)/tinycc/tcc: $T/tcc.c $(B)/c3
+$(B)/tinycc/tcc: $T/tcc.c $(B)/numbers.a2 $(B)/c3
 	@mkdir -p $(@D)
-	printf '%s' '-I library/include -D__linux__ -D__x86_64__ $(T_NAMES) tcc.c -N -I library/include c3/numbers.c $(LIBRARY)' > $(@D)/commands
+	printf '%s' '-I library/include -D__linux__ -D__x86_64__ $(T_NAMES) tcc.c -N -I library/include $(LIBRARY)' > $(@D)/commands
 	$(call t_archive,commands)
 	$(RUN) $(B)/c3 < $@.tar > $@.a2
-	$(ASSEMBLE)
+	$(call assemble,$(B)/numbers.a2)
 # translates itself to an object file,
 T_OBJECT := tcc $(T_FOLDERS) $(T_NAMES) -c tcc.c -o tcc.o
 $(B)/tinycc/tcc.o: $(B)/tinycc/tcc
@@ -44,13 +44,16 @@ $(B)/tinycc/tcc2: $(B)/tinycc/tcc.o $(B)/tinycc/tcc
 	tar --format=ustar -chf $@.tar -C $(@D)/2 arguments -C .. tcc.o -C $(abspath $T) lib library c3
 	$(RUN) $(B)/tinycc/tcc < $@.tar > $@.out
 	tar -xOf $@.out tcc2 > $@.new && chmod +x $@.new && mv $@.new $@
-# and this program writes the same object file. So does the TinyCC that another C compiler has built
+# and this program writes the same object file. So does the TinyCC that another C compiler has built,
+# which can be compared on x86-64 only: TinyCC copies the bytes of a long double, and ARM has another format
 $(B)/same-tinycc: $(B)/tinycc/tcc.o $(B)/tinycc/tcc2
-	$(if $(filter x86_64,$(shell uname -m)),,qemu-x86_64) $(B)/tinycc/tcc2 < $<.tar > $@.out
+	$(if $(filter x86_64,$(HOST)),,qemu-x86_64) $(B)/tinycc/tcc2 < $<.tar > $@.out
 	tar -xOf $@.out tcc.o | cmp - $<
+ifeq ($(HOST),x86_64)
 	$(CC) -O2 -w -o build/host-tcc -I $T $(subst ",\",$(T_NAMES)) $T/tcc.c -lm
 	cd $T && $(abspath build/host-tcc) $(subst ",\",$(T_FOLDERS) $(T_NAMES)) -c tcc.c -o $(abspath $@.o)
 	cmp $@.o $<
+endif
 	@touch $@
 test: test-tinycc
 .PHONY: test-tinycc
