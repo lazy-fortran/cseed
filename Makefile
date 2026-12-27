@@ -1,7 +1,8 @@
-# Fetches fortseed at a fixed commit and uses its rules. Until C1 exists, any C compiler builds C2 first.
+# Fetches fortseed at a fixed commit and uses its rules. C2 is built from the seed. Another C compiler builds it for comparison only.
 #   make -j4 test                 ARCH=riscv64 or ARCH=aarch64 for another processor, with qemu-user
-FORTSEED_COMMIT := 26e8f61a768097996fe94612adc010698dc2f32d
+FORTSEED_COMMIT := c2cfd43db20edcba1e8fe5a0580dbc90c56f3039
 FORTSEED ?= build/fortseed-$(FORTSEED_COMMIT)
+FIRST := c1
 STAGE := c2
 SOURCES := c2.c
 SUFFIX := c

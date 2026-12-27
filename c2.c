@@ -85,15 +85,18 @@ void out_digit(int d)
   if (d > 9) put_byte('a' + d - 10); else put_byte('0' + d);
 }
 
-void out_hex(long n)
+void out_digits(long n, int shift)     /* hexadecimal, from the digit at this bit downwards */
 {
-  int shift;
-  shift = 60;
   while (shift > 0 && ((n >> shift) & 15) == 0) shift = shift - 4;
   while (shift >= 0) {
     out_digit((n >> shift) & 15);
     shift = shift - 4;
   }
+}
+
+void out_hex(long n)
+{
+  out_digits(n, 60);
 }
 
 void out_register(int r)
@@ -115,33 +118,25 @@ void out_name(int name)
   for (i = 0; i < name_length[name]; i = i + 1) put_byte(source[name_place[name] + i]);
 }
 
-void out_op(int op)
+void out_word(int number, int n, char s[n])     /* the word with this number in a text, each has a blank behind it */
 {
-  switch (op) {
-  case I_SET: out(sizeof("set"), "set"); break;
-  case I_COPY: out(sizeof("copy"), "copy"); break;
-  case I_ADD: out(sizeof("add"), "add"); break;
-  case I_SUBTRACT: out(sizeof("subtract"), "subtract"); break;
-  case I_MULTIPLY: out(sizeof("multiply"), "multiply"); break;
-  case I_DIVIDE: out(sizeof("divide"), "divide"); break;
-  case I_REMAINDER: out(sizeof("remainder"), "remainder"); break;
-  case I_AND: out(sizeof("and"), "and"); break;
-  case I_OR: out(sizeof("or"), "or"); break;
-  case I_XOR: out(sizeof("xor"), "xor"); break;
-  case I_LEFT: out(sizeof("shift_left"), "shift_left"); break;
-  case I_RIGHT: out(sizeof("shift_right"), "shift_right"); break;
-  case I_ADD_NUMBER: out(sizeof("add_number"), "add_number"); break;
-  case I_LOAD8: out(sizeof("load8"), "load8"); break;
-  case I_LOAD32: out(sizeof("load32"), "load32"); break;
-  case I_LOAD64: out(sizeof("load64"), "load64"); break;
-  case I_STORE8: out(sizeof("store8"), "store8"); break;
-  case I_STORE32: out(sizeof("store32"), "store32"); break;
-  case I_STORE64: out(sizeof("store64"), "store64"); break;
-  case I_PUSH: out(sizeof("push"), "push"); break;
-  case I_POP: out(sizeof("pop"), "pop"); break;
-  case I_ADDRESS: out(sizeof("address"), "address"); break;
-  case I_STACK: out(sizeof("stack_to"), "stack_to"); break;
+  int i;
+  i = 0;
+  while (number > 1) {
+    if (s[i] == ' ') number = number - 1;
+    i = i + 1;
   }
+  while (s[i] != ' ') {
+    put_byte(s[i]);
+    i = i + 1;
+  }
+}
+
+void out_op(int op)                    /* in the order of I_..., comparisons have no word here */
+{
+  if (op > I_RIGHT) op = op - I_GREATER_EQUAL + I_RIGHT;
+  out_word(op, sizeof("set copy add subtract multiply divide remainder and or xor shift_left shift_right add_number load8 load32 load64 store8 store32 store64 push pop address stack_to "),
+           "set copy add subtract multiply divide remainder and or xor shift_left shift_right add_number load8 load32 load64 store8 store32 store64 push pop address stack_to ");
 }
 
 void out_comparison(int op)
@@ -165,7 +160,7 @@ void out_instruction(int i)
     if (op == I_ADDRESS) out(sizeof(" d"), " d");
     if (op == I_SET || op == I_ADD_NUMBER || op >= I_LOAD8 && op <= I_STORE64) put_byte(' ');
     if (op == I_SET) out_hex(w_n[i]);
-    if (op == I_ADD_NUMBER || op >= I_LOAD8 && op <= I_STORE64 || op == I_ADDRESS) out_hex(w_n[i] & 4294967295);
+    if (op == I_ADD_NUMBER || op >= I_LOAD8 && op <= I_STORE64 || op == I_ADDRESS) out_digits(w_n[i], 28);
   }
   put_byte(10);
 }
@@ -255,15 +250,13 @@ void jump_if_zero(int label)
   if (waiting > 0) op = w_op[waiting - 1];
   if (op >= I_EQUAL && op <= I_GREATER_EQUAL) waiting = waiting - 1;
   flush();
-  switch (op) {
-  case I_EQUAL: out(sizeof("jump_not_equal t0 t1"), "jump_not_equal t0 t1"); break;
-  case I_NOT_EQUAL: out(sizeof("jump_equal t0 t1"), "jump_equal t0 t1"); break;
-  case I_LESS: out(sizeof("jump_less_equal t1 t0"), "jump_less_equal t1 t0"); break;
-  case I_LESS_EQUAL: out(sizeof("jump_less t1 t0"), "jump_less t1 t0"); break;
-  case I_GREATER: out(sizeof("jump_less_equal t0 t1"), "jump_less_equal t0 t1"); break;
-  case I_GREATER_EQUAL: out(sizeof("jump_less t0 t1"), "jump_less t0 t1"); break;
-  default: out(sizeof("jump_is t0 0"), "jump_is t0 0");
-  }
+  if (op == I_EQUAL) out(sizeof("jump_not_equal t0 t1"), "jump_not_equal t0 t1");
+  if (op == I_NOT_EQUAL) out(sizeof("jump_equal t0 t1"), "jump_equal t0 t1");
+  if (op == I_LESS) out(sizeof("jump_less_equal t1 t0"), "jump_less_equal t1 t0");
+  if (op == I_LESS_EQUAL) out(sizeof("jump_less t1 t0"), "jump_less t1 t0");
+  if (op == I_GREATER) out(sizeof("jump_less_equal t0 t1"), "jump_less_equal t0 t1");
+  if (op == I_GREATER_EQUAL) out(sizeof("jump_less t0 t1"), "jump_less t0 t1");
+  if (op < I_EQUAL || op > I_GREATER_EQUAL) out(sizeof("jump_is t0 0"), "jump_is t0 0");
   out_label(label);
   put_byte(10);
 }

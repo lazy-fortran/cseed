@@ -1,17 +1,22 @@
 # cseed
 
-A C compiler that builds itself from a few bytes, on the way to TinyCC and GCC. No C compiler is needed at the start.
+A C compiler that builds itself from a few bytes, on the way to TinyCC and GCC. No other C compiler is needed.
 
 | Step | Written in | Translates | State |
 |---|---|---|---|
 | [fortseed](https://github.com/lazy-fortran/fortseed): seed, A1, A2, F0 | bytes, assembly | the Fortran of F0 | runs on three processors |
-| C1 | Fortran of F0 | the C of `c2.c` | next |
-| C2, [c2.c](c2.c) | C, 9,500 tokens | a subset of C, itself | runs, translates itself |
+| C1, [c1.f90](c1.f90) | Fortran of F0, 5,800 tokens | the C of `c2.c` | runs, builds C2 |
+| C2, [c2.c](c2.c) | C, 9,300 tokens | a subset of C, itself | runs, translates itself |
 | C3 … | C | what TinyCC needs | open |
 | TinyCC 0.9.27, downloaded | C, 133,600 tokens for x86 | C | |
 | GCC 4.0.4, downloaded, then newer ones | C | C and C++ | |
 
 [ffc](https://github.com/lazy-fortran/ffc) already goes from Fortran to GCC 4.0.4. cseed shows the same for C alone, and gives the languages that need C a start without ffc.
+
+## C1
+
+It knows only what `c2.c` uses: functions, single variables, arrays outside of functions and as arguments, constants in `enum`, `if`, `while`, `for`, `return`, and assignments as statements. `char`, `int` and `long` all have
+64 bits, which the C standard allows, so C1 has no types. Every index and every division is checked while the program runs, and the arguments of a call are compared with the function.
 
 ## C2
 
@@ -29,14 +34,14 @@ make -j4 test                 # for this computer: x86-64, ARM64 (aarch64) or RI
 make -j4 test ARCH=riscv64    # for another processor, with qemu-user
 ```
 
-The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a fixed commit. Any C compiler builds C2 until C1 exists. C2 then translates itself and has to write the same bytes. `tests/`
-holds programs whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped.
+The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a fixed commit and builds C1, C2 and C2 with itself. The test also builds C2 with the usual C compiler. That one has to write the same
+bytes, so a hidden error in one of the two ways would show. `tests/`
+holds programs, in `tests/c1/` those for C1, whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped.
 
 ## Plan
 
-1. C1 in the Fortran of F0, for exactly the C of `c2.c`. It decides with the other first stages what F0 has to offer.
-2. C2 grows by files for the list above until it translates TinyCC. Another stage is added only if it saves more lines than it costs.
-3. TinyCC translates itself, then GCC 4.0.4, and the result is compared with that of ffc.
+1. C2 grows by files for the list above until it translates TinyCC. Another stage is added only if it saves more lines than it costs.
+2. TinyCC translates itself, then GCC 4.0.4, and the result is compared with that of ffc.
 
 Open: `long double` without real numbers in A2, checked C as the language of the later files, our own C library or that of ffc, TinyCC on RISC-V and ARM64.
 
