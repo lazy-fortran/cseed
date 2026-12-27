@@ -556,21 +556,27 @@ void skip_part()                       /* to the #else, #elif or #endif that bel
   }
 }
 
+void remove_from_spell(int from, int to)
+{
+  while (to < spell_length) {
+    spell[from] = spell[to];
+    from = from + 1;
+    to = to + 1;
+  }
+  spell_length = from;
+}
+
 int file_of_spell()                    /* the file with this path, 0 = there is none */
 {
   int i, start, name;
   i = 0;
-  while (i + 3 < spell_length) {       /* FOLDER/../ says nothing */
-    if (spell[i] == '/' && spell[i + 1] == '.' && spell[i + 2] == '.' && spell[i + 3] == '/') {
+  while (i + 1 < spell_length) {       /* ./ and FOLDER/../ say nothing */
+    if (spell[i] == '.' && spell[i + 1] == '/' && (i == 0 || spell[i - 1] == '/')) {
+      remove_from_spell(i, i + 2);
+    } else if (i + 3 < spell_length && spell[i] == '/' && spell[i + 1] == '.' && spell[i + 2] == '.' && spell[i + 3] == '/') {
       start = i;
       while (start > 0 && spell[start - 1] != '/') start = start - 1;
-      i = i + 4;
-      while (i < spell_length) {
-        spell[start] = spell[i];
-        start = start + 1;
-        i = i + 1;
-      }
-      spell_length = start;
+      remove_from_spell(start, i + 4);
       i = 0;
     } else {
       i = i + 1;
