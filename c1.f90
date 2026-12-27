@@ -1,47 +1,29 @@
-! C1: translates to A2 the part of C in which c2.c is written. Written in the Fortran of F0, on top of first_stage.f90.
+! C1: translates to A2 the part of C in which c2.c is written. Written in the Fortran of F0, on top of first_stage.f90 and
+! small_language.f90.
 !
-! In this C, char, int and long have 64 bits each, which the C standard allows. So a value has no type here, sizeof counts the characters
-! of a text, and an array needs 8 bytes for each element. It has functions, single variables, arrays outside of functions, arrays as
+! In this C, char, int and long have 64 bits each, which the C standard allows. So a value has no type here, sizeof counts the
+! characters of a text, and an array needs 8 bytes for each element. It has functions, single variables, arrays outside of functions, arrays as
 ! arguments with their length before them, constants in enum, if, while, for, return, and assignments as statements only.
 ! Everything else is rejected. Every index, every division and every shift is checked while the program runs.
-!
-! Arguments are pushed from left to right. An array is pushed as its address, then its real length.
 program c1
   use first_stage
+  use small_language
   implicit none
 
   ! The words of the language, in the order of enter_words. 4 is int
   integer, parameter :: w_enum = 1, w_void = 2, w_char = 3, w_long = 5, w_if = 6, w_else = 7, w_while = 8, w_for = 9
   integer, parameter :: w_return = 10, w_sizeof = 11
 
-  ! What a name means outside of functions, and in the present function, where 0 means nothing
-  integer, parameter :: c_constant = 1, c_variable = 2, c_array = 3, c_function = 4
-  integer :: class(name_limit)                   ! 0 for an unknown name
-  integer :: place(name_limit)                   ! distance from t6, or value of a constant, or 1 for a function with a result
-  integer :: size(name_limit)                    ! elements of an array, or the arguments of a function, see signature
-  integer :: has_body(name_limit)                ! 1: the function is declared, 2: defined
-  integer :: local_place(name_limit)             ! distance from t7
-  logical :: local_array(name_limit)             ! its length stands at local_place - 8
-
-  integer :: globals, frame, i
-  logical :: is_array                            ! the expression is an array: address in t0, length in t1
+  integer :: has_body(name_limit)                ! 1: the function is defined
+  integer :: i
 
   call begin()
   call enter_words('enum void char int long if else while for return sizeof ')
   call read_tokens()
   do i = 1, names
-    class(i) = 0
     has_body(i) = 0
-    local_place(i) = 0
   end do
-  globals = 512                                  ! table of operations and memory of the runtime
-  call go_to(1)
-  call out_line('jump memory')
-  call out_line(':start')
-  call out_line('call f_main')
-  call out_line('load64 t1 t6 0')
-  call out_line('load64 t1 t1 20')
-  call out_line('call_address t1')
+  call begin_program(w_sizeof, t_number)         ! only a number can be true or false
   do while (kind /= k_end)
     call outside()
   end do
@@ -50,50 +32,6 @@ program c1
 contains
 
   ! ====== Tokens ======
-
-  subroutine character_in_quotes(c)
-    integer, intent(out) :: c
-    c = source(at)
-    if (c < 0 .or. c == line_end) call error('quote missing')
-    at = at + 1
-    if (c /= ichar('\')) return
-    c = source(at)
-    at = at + 1
-    if (c == ichar('n')) then
-      c = line_end
-    else if (c == ichar('t')) then
-      c = 9
-    else if (c == ichar('0')) then
-      c = 0
-    else if (c /= ichar('\') .and. c /= quote .and. c /= ichar('"')) then
-      call error('unknown character')
-    end if
-  end subroutine character_in_quotes
-
-  subroutine read_character()
-    integer :: c
-    at = at + 1
-    call character_in_quotes(c)
-    if (source(at) /= quote) call error('quote missing')
-    at = at + 1
-    call add_token(k_number, c)
-  end subroutine read_character
-
-  subroutine read_text()                         ! its characters without \ replace it in the source, with a 0 at the end
-    integer :: first, last, c, name
-    at = at + 1
-    first = at
-    last = at
-    do while (source(at) /= ichar('"'))
-      call character_in_quotes(c)
-      source(last) = c
-      last = last + 1
-    end do
-    at = at + 1
-    source(last) = 0
-    call keep(first, last, name)
-    call add_token(k_text, name)
-  end subroutine read_text
 
   subroutine skip_comment()
     at = at + 2
@@ -120,7 +58,7 @@ contains
       else if (c == quote) then
         call read_character()
       else if (c == ichar('"')) then
-        call read_text()
+        call read_text(.true.)
       else if (c == ichar('/') .and. source(at + 1) == ichar('*')) then
         call skip_comment()
       else
@@ -131,101 +69,64 @@ contains
     call add_token(k_end, 0)
   end subroutine read_tokens
 
-  subroutine take_name(name)                     ! a name that is no word of the language
-    integer, intent(out) :: name
-    if (kind /= k_name .or. value <= w_sizeof) call error('name expected')
-    name = value
-    call next_token()
-  end subroutine take_name
-
   ! ====== Expressions ======
-
-  subroutine single()                            ! the expression has to be a single value
-    if (is_array) call error('a single value expected')
-  end subroutine single
 
   recursive subroutine expression()
     call binary(1)
-    call single()
+    call to_value(t_number)
   end subroutine expression
 
-  recursive subroutine element(name)             ! the address of name[index] in t0, behind the bracket
+  recursive subroutine arguments(name)           ! of a call
     integer, intent(in) :: name
-    call expression()
-    call expect(']')
-    if (local_place(name) /= 0) then
-      if (.not. local_array(name)) call error('no array')
-      call out_signed('load64 t1 t7 ', local_place(name) - 8)
-      call out_check('jump_outside t0 t1 c')
-      call out_signed('load64 t2 t7 ', local_place(name))
-    else
-      if (class(name) /= c_array) call error('no array')
-      call out_number('set t1 ', size(name))
-      call out_check('jump_outside t0 t1 c')
-      call out_line('copy t2 t6')
-      call out_number('add_number t2 ', place(name))
-    end if
-    call out_line('set t1 3')
-    call out_line('shift_left t0 t1')
-    call out_line('add t0 t2')
-  end subroutine element
-
-  recursive subroutine arguments(name)           ! of a call, behind the parenthesis
-    integer, intent(in) :: name
-    integer :: signature, bytes
-    signature = 1                                ! one binary digit for each argument, 1 for an array
-    bytes = 0
-    call take(')')
-    do while (.not. taken)
-      if (signature > 500000000) call error('too many arguments')
+    integer :: signature, pushed
+    signature = 1
+    pushed = 0
+    call expect('(')
+    taken = .not. is(')')
+    do while (taken)
       call binary(1)
-      call out_line('push t0')
-      signature = 2*signature
-      bytes = bytes + 8
-      if (is_array) then
-        call out_line('push t1')
-        signature = signature + 1
-        bytes = bytes + 8
-      end if
-      if (.not. is(')')) call expect(',')
-      call take(')')
+      call push_argument()
+      signature = signature_with(signature, x_type)
+      pushed = pushed + bytes(x_type)
+      call take(',')
     end do
-    if (class(name) /= c_function) call error('no function')
-    if (signature /= size(name)) call error('wrong arguments')
-    call out_name('call f_', name)
-    call out_number('drop ', bytes)
-    is_array = .false.
+    call expect(')')
+    call end_call(name, signature, pushed)
   end subroutine arguments
 
-  recursive subroutine variable(name)            ! a value or an array
+  recursive subroutine named(name)               ! a call, name[index], a variable, a constant or an array
     integer, intent(in) :: name
-    if (local_place(name) /= 0) then
-      call out_signed('load64 t0 t7 ', local_place(name))
-      is_array = local_array(name)
-      if (is_array) call out_signed('load64 t1 t7 ', local_place(name) - 8)
-    else if (class(name) == c_constant) then
-      call out_number('set t0 ', place(name))
-    else if (class(name) == c_variable) then
-      call out_number('load64 t0 t6 ', place(name))
-    else if (class(name) == c_array) then
+    if (is('(')) then
+      call arguments(name)
+    else if (is('[')) then
+      call next_token()
+      call expression()
+      call expect(']')
+      if (local_place(name) /= 0) then
+        call argument_element(name, 3)
+        call set_place(t_number, 0, 0)
+      else
+        if (class(name) /= c_array) call error('no array')
+        call element(t_number, place(name), size(name))
+      end if
+    else if (local_place(name) == 0 .and. class(name) == c_array) then
       call out_line('copy t0 t6')
       call out_number('add_number t0 ', place(name))
       call out_number('set t1 ', size(name))
-      is_array = .true.
+      call set_value(t_array)
     else
-      call error('unknown name')
+      call variable(name)
     end if
-  end subroutine variable
+  end subroutine named
 
   recursive subroutine primary()
     integer :: name
-    is_array = .false.
     if (kind == k_number) then
-      call out_number('set t0 ', value)
+      call set_number(value)
       call next_token()
     else if (kind == k_text) then
       call out_text(value, ' 00 00 00 00 00 00 00')
-      is_array = .true.
+      call set_value(t_array)
       call next_token()
     else if (is('(')) then
       call next_token()
@@ -235,22 +136,12 @@ contains
       call next_token()
       call expect('(')
       if (kind /= k_text) call error('text expected')
-      call out_number('set t0 ', name_length(value))
+      call set_number(name_length(value))
       call next_token()
       call expect(')')
     else
       call take_name(name)
-      if (is('(')) then
-        call next_token()
-        call arguments(name)
-        if (place(name) == 0) call error('a function without a result')
-      else if (is('[')) then
-        call next_token()
-        call element(name)
-        call out_line('load64 t0 t0 0')
-      else
-        call variable(name)
-      end if
+      call named(name)
     end if
   end subroutine primary
 
@@ -258,21 +149,17 @@ contains
     if (is('-')) then
       call next_token()
       call unary()
-      call single()
-      call out_line('copy t1 t0')
-      call out_line('set t0 0')
-      call out_line('subtract t0 t1')
+      call negate()
     else if (is('!')) then
       call next_token()
       call unary()
-      call single()
-      call out_zero()
+      call invert()
     else
       call primary()
     end if
   end subroutine unary
 
-  pure function level() result(r)                     ! of the operator that stands here, 0 if there is none
+  pure function level() result(r)            ! of the operator that stands here, 0 if there is none
     integer :: r
     r = 0
     if (is('||')) r = 1
@@ -291,58 +178,29 @@ contains
     call unary()
     present = level()
     do while (present >= least)
-      call single()
       operator = kind
-      call next_token()
-      if (present <= 2) then                     ! && and ||: the right side only if the left one does not decide
-        call new_label(label)
-        if (present == 1) call out('jump_is_not')
-        if (present == 2) call out('jump_is')
-        call out_number(' t0 0 l', label)
-        call binary(present + 1)
-        call single()
-        call out_number(':l', label)
-        call out_zero()
-        call out_line('equal t0 t1')
-      else
-        call out_line('push t0')
-        call binary(present + 1)
-        call single()
-        call out_line('copy t1 t0')
-        call out_line('pop t0')
-        call out_operator(operator)
-      end if
+      call left_side(present, label)
+      call binary(present + 1)
+      call right_side(present, label, operator)
       present = level()
-      if (present == 0) return
     end do
   end subroutine binary
 
   ! ====== Statements ======
 
   recursive subroutine simple_statement()        ! a call or an assignment
-    integer :: name
+    integer :: name, base, distance
     call take_name(name)
     if (is('(')) then
-      call next_token()
       call arguments(name)
-    else if (is('[')) then
-      call next_token()
-      call element(name)
-      call expect('=')
-      call out_line('push t0')
-      call expression()
-      call out_line('pop t1')
-      call out_line('store64 t0 t1 0')
     else
+      call named(name)
+      base = x_base
+      distance = x_distance
+      call push_place()
       call expect('=')
       call expression()
-      if (local_place(name) /= 0 .and. .not. local_array(name)) then
-        call out_signed('store64 t0 t7 ', local_place(name))
-      else if (local_place(name) == 0 .and. class(name) == c_variable) then
-        call out_number('store64 t0 t6 ', place(name))
-      else
-        call error('no variable on the left')
-      end if
+      call store(base, distance)
     end if
   end subroutine simple_statement
 
@@ -448,25 +306,6 @@ contains
     yes = kind == k_name .and. value >= w_char .and. value <= w_long
   end function is_type
 
-  subroutine constant(n)
-    integer, intent(out) :: n
-    n = value
-    if (kind == k_name) then
-      if (class(value) /= c_constant) call error('constant expected')
-      n = place(value)
-    else if (kind /= k_number) then
-      call error('constant expected')
-    end if
-    call next_token()
-  end subroutine constant
-
-  subroutine new_global(name, its_class, its_place)
-    integer, intent(in) :: name, its_class, its_place
-    if (class(name) /= 0) call error('name used twice')
-    class(name) = its_class
-    place(name) = its_place
-  end subroutine new_global
-
   subroutine constants()                         ! enum { A, B = 5 };
     integer :: name, n
     n = 0
@@ -478,78 +317,56 @@ contains
       if (taken) call constant(n)
       call new_global(name, c_constant, n)
       n = n + 1
-      if (.not. is('}')) call expect(',')
-      call take('}')
+      call take_end('}')
     end do
     call expect(';')
   end subroutine constants
 
-  subroutine variables(first)                    ! outside of functions. The first name was read
+  subroutine variables(first)                    ! outside of functions: a, b[5]; after the first name
     integer, intent(in) :: first
-    integer :: name
+    integer :: name, elements
     name = first
-    do while (name /= 0)
-      call new_global(name, c_variable, globals)
+    taken = .true.
+    do while (taken)
+      elements = 0
       call take('[')
       if (taken) then
-        class(name) = c_array
-        call constant(size(name))
+        call constant(elements)
         call expect(']')
-        if (size(name) > 50000000) call error('array too large')
-        globals = globals + 8*size(name)
-      else
-        globals = globals + 8
+        if (elements == 0) call error('unknown length')
       end if
-      if (globals > 1000000000) call error('too many bytes of variables')
-      name = 0
-      if (.not. is(';')) then
-        call expect(',')
-        call take_name(name)
-      end if
+      call new_variable(name, t_number, elements)
+      call take(',')
+      if (taken) call take_name(name)
     end do
     call expect(';')
   end subroutine variables
 
-  subroutine new_local(name, its_place, its_array)
-    integer, intent(in) :: name, its_place
-    logical, intent(in) :: its_array
-    if (local_place(name) /= 0) call error('name used twice')
-    local_place(name) = its_place
-    local_array(name) = its_array
-  end subroutine new_local
-
   subroutine dummy_arguments(signature)          ! int n, char s[n]
     integer, intent(out) :: signature
-    integer :: name, before, distance, i
+    integer :: name, before, t
     signature = 1
-    distance = 16
     before = 0
-    call take(')')
-    do while (.not. taken)
-      if (signature > 500000000) call error('too many arguments')
+    call expect('(')
+    taken = .not. is(')')
+    do while (taken)
       if (.not. is_type()) call error('type expected')
       call next_token()
       call take_name(name)
-      do i = 1, names                            ! the arguments before this one stand higher
-        if (local_place(i) /= 0) local_place(i) = local_place(i) + 8
-      end do
-      call new_local(name, distance, .false.)
+      t = t_number
       call take('[')
       if (taken) then
-        if (before == 0 .or. .not. is_word(before)) call error('the length stands before the array')
-        call next_token()
+        call expect_word(before)
         call expect(']')
-        local_array(name) = .true.
-        do i = 1, names
-          if (local_place(i) /= 0) local_place(i) = local_place(i) + 8
-        end do
+        t = t_array
       end if
-      signature = 2*signature
-      if (local_array(name)) signature = signature + 1
+      call new_argument(name, t)
+      signature = signature_with(signature, t)
       before = name
-      if (.not. is(')')) call expect(',')
-      call take(')')
+      call take(',')
     end do
+    call expect(')')
+    if (signature == 0) call error('too many arguments')
   end subroutine dummy_arguments
 
   subroutine local_variables()
@@ -560,60 +377,52 @@ contains
       do while (taken)
         call take_name(name)
         frame = frame + 8
-        call new_local(name, -frame, .false.)
+        call new_local(name, -frame, t_number)
         call take(',')
       end do
       call expect(';')
     end do
   end subroutine local_variables
 
-  subroutine function_unit(name, has_result)
-    integer, intent(in) :: name, has_result
-    integer :: signature, i
-    if (class(name) == 0) call new_global(name, c_function, has_result)
-    if (class(name) /= c_function .or. place(name) /= has_result) call error('name used twice')
-    signature = size(name)
-    call dummy_arguments(size(name))
-    if (has_body(name) /= 0 .and. signature /= size(name)) call error('other arguments than before')
-    if (has_body(name) == 0) has_body(name) = 1  ! 1: declared, 2: defined
+  subroutine function_unit(name, its_result)
+    integer, intent(in) :: name, its_result
+    integer :: signature, label
+    call dummy_arguments(signature)
+    if (class(name) == 0) call new_function(name, signature, its_result)
+    if (class(name) /= c_function) call error('name used twice')
+    if (type(name) /= its_result .or. size(name) /= signature) call error('declared in another way than before')
     if (is(';')) then
       call next_token()
+      call leave_scope(0)
     else
-      if (has_body(name) == 2) call error('name used twice')
-      has_body(name) = 2
+      if (has_body(name) /= 0) call error('name used twice')
+      has_body(name) = 1
       call expect('{')
-      frame = 0
+      call begin_body(label)
       call local_variables()
-      call out_name(':f_', name)
-      call out_line('push t7')
-      call out_line('stack_to t7')
-      call out_number('reserve ', frame)
       call block()
-      call out_leave()
+      call end_body(name, label)
     end if
-    do i = 1, names
-      local_place(i) = 0
-    end do
   end subroutine function_unit
 
   subroutine outside()                           ! one declaration outside of functions
-    integer :: name, has_result
+    integer :: name, its_result
     call take_word(w_enum)
     if (taken) then
       call constants()
       return
     end if
-    has_result = 0
-    if (is_type()) has_result = 1
-    if (has_result == 0 .and. .not. is_word(w_void)) call error('declaration expected')
+    its_result = t_none
+    if (is_type()) its_result = t_number
+    if (its_result == t_none .and. .not. is_word(w_void)) call error('declaration expected')
     call next_token()
     call take_name(name)
-    call take('(')
-    if (taken) then
-      call function_unit(name, has_result)
+    if (is('(')) then
+      call function_unit(name, its_result)
     else
-      if (has_result == 0) call error('a variable without a type')
+      if (its_result == t_none) call error('a variable without a type')
       call variables(name)
     end if
   end subroutine outside
+
 end program c1

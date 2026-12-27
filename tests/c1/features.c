@@ -1,8 +1,10 @@
 /* Everything that C1 knows */
+/*/ This comment does not end at its beginning */
 int get_byte();
 void put_byte(int byte);
 
 enum { SIZE = 100, FIRST = 3, SECOND, THIRD = SECOND };
+enum { RED, GREEN };
 int numbers[SIZE], line[20], total;
 char letters[THIRD];
 long factor;
@@ -63,7 +65,8 @@ void show(int n)
 
 int main()
 {
-  int c, i, j, before;
+  int c, i;
+  int j, before;
   i = 0;
   c = get_byte();
   while (c >= 0 && c != '\n') {
@@ -96,6 +99,7 @@ int main()
   show(1 || 0 && 0);
   show(is_even(10) + 10 * is_odd(10));
   show(SECOND + THIRD);
+  show(GREEN * 10 + RED + '\0');
   factor = 3000000;
   factor = factor * factor;
   put_number(factor);
