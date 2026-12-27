@@ -1,6 +1,6 @@
 # C3 is built by C2 and translates itself. Then it translates TinyCC, which translates itself too.
 # The C library is that of fortrt. It is fetched at a fixed commit, TinyCC with its SHA-256
-FORTRT_COMMIT := d7f7c1e8c27cb29996352b7e31c7be925a86b6e1
+FORTRT_COMMIT := d159eccca66ad960d40991752422985affaa5679
 FORTRT ?= build/fortrt-$(FORTRT_COMMIT)
 C3 := $(patsubst %,c3/%.c,text numbers preprocessor types output expressions declarations statements main)
 T3 := $(B)/tests/c3

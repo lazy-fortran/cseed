@@ -8,10 +8,11 @@ A C compiler that builds itself from a few bytes, on the way to GCC. No other C 
 | C1, [c1.f90](c1.f90) | Fortran of F0, 2,300 tokens and the common 5,200 | the C of `c2.c` | runs, builds C2 |
 | C2, [c2.c](c2.c) | C, 9,300 tokens | a subset of C, itself | runs, translates itself |
 | C3, [c3/](c3) | C, 4,400 lines | C as GCC 4.0.4 and TinyCC use it, itself | runs, translates itself |
-| GCC 4.0.4, downloaded, then newer ones | C | C and C++ | its compiler `cc1` runs, assembler, linker and libraries open |
+| GCC 4.0.4, downloaded, then newer ones | C | C and C++ | builds itself, with the bytes of the way through ffc |
 
-[ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other: `cc1` built by C3 and `cc1` built by ffc write the same assembly for
-the C files of GCC 4.0.4.
+[ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other. Both were run inside [FortOS](https://github.com/lazy-fortran/fortos) from the seed on,
+with the lists of [fortos-gnu](https://github.com/lazy-fortran/fortos-gnu): GCC 4.0.4, binutils 2.17 and musl 1.2.5, then the same programs translated by this GCC, then once more by the result. All programs and libraries
+are the same byte for byte, on both ways. From there fortos-gnu goes on to GCC 10.5, GCC 15.3 and Linux.
 
 ## C1
 
@@ -50,11 +51,6 @@ make -j4 test ARCH=riscv64    # for another processor, with qemu-user
 The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a fixed commit and builds C1, C2, C3, and the last two again with themselves. The test also builds C2 and C3 with the usual C compiler. These have to write the same
 bytes, so a hidden error in one of the two ways would show. `tests/`
 holds programs, in `tests/c1/` those for C1, whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped.
-
-## Plan
-
-1. Assembler and linker (binutils 2.17) and the libraries of GCC 4.0.4 with C3. Then GCC translates itself, and the result is compared with that of ffc.
-2. The newer versions of GCC follow from there.
 
 Open: programs of more than 1 MB on RISC-V, where a call does not reach further.
 
