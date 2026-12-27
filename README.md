@@ -5,7 +5,7 @@ A C compiler that builds itself from a few bytes, on the way to TinyCC and GCC. 
 | Step | Written in | Translates | State |
 |---|---|---|---|
 | [fortseed](https://github.com/lazy-fortran/fortseed): seed, A1, A2, F0 | bytes, assembly | the Fortran of F0 | runs on three processors |
-| C1, [c1.f90](c1.f90) | Fortran of F0, 5,800 tokens | the C of `c2.c` | runs, builds C2 |
+| C1, [c1.f90](c1.f90) | Fortran of F0, 3,700 tokens and the common 2,700 | the C of `c2.c` | runs, builds C2 |
 | C2, [c2.c](c2.c) | C, 9,300 tokens | a subset of C, itself | runs, translates itself |
 | C3 … | C | what TinyCC needs | open |
 | TinyCC 0.9.27, downloaded | C, 133,600 tokens for x86 | C | |
