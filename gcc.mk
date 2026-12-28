@@ -1,6 +1,6 @@
 # From C3 to GCC 4.0.4, on x86-64. C3 translates GCC and binutils 2.17, these translate the C library musl 1.2.5 and themselves, and the result
 # does so once more, to the same bytes. linuxseed has the lists of steps and the program that runs them, under the GPL
-LINUXSEED_COMMIT := f703314a09a916b2332d1d54f45042083a964307
+LINUXSEED_COMMIT := 4611e884055f563ed8aa5e5ac66042a89c6388a6
 LINUXSEED ?= $(if $(wildcard linuxseed/steps.sh),linuxseed,build/linuxseed-$(LINUXSEED_COMMIT))
 G := build/gcc
 W := $G/work
@@ -58,7 +58,7 @@ gcc: $G/bin/gcc
 	@echo "GCC 4.0.4, grown from the seed, translates itself to the same bytes. It is $G/bin/gcc"
 
 # One file with the sources of this repository, of fortseed and of the C library of fortrt, and the lists of linuxseed. Texts only
-RELEASE := 1.1.2
+RELEASE := 1.1.3
 .PHONY: archive
 archive: $(FORTSEED)/stage.mk $(FORTRT)/c/start.c $(LINUXSEED)/steps.sh
 	tar --format=ustar --mode='u=rwX,go=rX' --exclude=.git --exclude=.github --exclude=.gitignore --exclude=$(FORTSEED)/build --sort=name \

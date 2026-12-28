@@ -47,8 +47,11 @@ $X/bin/g++: $X/made gcc/gxx.sh
 	cp gcc/gxx.sh $@
 	cp gcc/gxx.sh $(@D)/gcc
 	chmod +x $@ $(@D)/gcc
-.PHONY: c++
-c++: $X/bin/g++
+.PHONY: c++ may-enter
+may-enter:
+	@unshare --user --map-root-user --mount --pid --fork true || { echo "This system does not allow unshare for users. On Ubuntu this allows it until the next start:"; \
+		echo "    sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0"; exit 1; }
+c++: may-enter $X/bin/g++
 	cd $X && sha256sum --quiet -c $(abspath gcc/sha256-c++)
 	$X/bin/g++ -std=c++23 -O2 -o $X/hello gcc/hello.cpp
 	$X/hello | cmp - gcc/hello.cpp.expected
