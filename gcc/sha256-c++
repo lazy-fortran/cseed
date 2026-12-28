@@ -1,0 +1,17 @@
+db56224c36e1f7fcf5657e88867ca8866ca25c7578e38f4bc43b082725888799  root/usr/bin/gcc
+49fe54639e081ccab6cd342732d50072238c8f225be3afbe358bcd710517982c  root/usr/bin/g++
+b4ceb704edeeedef279209a357a0b55090734ae4ec460eb0a1a93031a1f40cee  root/usr/libexec/gcc/x86_64-linux-musl/16.2.0/cc1
+7e70625da03e92a8b4327a0b58503fc3a0fc1f9a820a4da449239b41751c267d  root/usr/libexec/gcc/x86_64-linux-musl/16.2.0/cc1plus
+e5dd3b38546288d1b9b617cc8cc4cfcdba45d454d3a6964ba461566422f6f1f5  root/usr/libexec/gcc/x86_64-linux-musl/16.2.0/collect2
+8b869808fe76f3d90b210b8c0a0c24da841cf1bc847a3ae9085d86cc2e32052e  root/usr/bin/as
+241bd933391cd20ae9cc599b6c41f154bace8cc37cc846dfd75ab22c938bf262  root/usr/bin/ld
+977821f65a857f0d40247ece56b60d27a47735896a87338b2f1479294cd10f4e  root/usr/bin/ar
+179dae2d9b28f4a239779569bf6f7ab0769ef74df66d2165aad275f4f051f16e  root/usr/lib64/libstdc++.a
+75bed2ef2556393a492ca13d029c100e671f18c54e670296360602f0f82d63b2  root/usr/lib64/libsupc++.a
+ba0cf9458cf2b40062eeec1604b20ff764522a68d7458d8aa87bf4eebbed916e  root/usr/lib/gcc/x86_64-linux-musl/16.2.0/libgcc.a
+06c7b845f11b2a0354e33a02f668e73b4d9924c2dd8110201d198e473affbf37  root/usr/lib/gcc/x86_64-linux-musl/16.2.0/crtbeginT.o
+f7f5400a756a68af8b212e4f42af70f2f689747cdfe638810bd1d8bf3ed7f61c  root/usr/lib/gcc/x86_64-linux-musl/16.2.0/crtend.o
+316cd3743217a3e0eb4bb532ced0bf06947c90e4697a733bb726a53926c5a622  root/usr/lib/libc.a
+936080130bd7f8d2ee900758df25dad93c0db9ca28d1debcde595a795311c855  root/usr/lib/crt1.o
+853164fec727f8729287d52d8a62a5c3d0d5491c1aeb26749a80504f720128dd  root/usr/lib/crti.o
+ebf5e292474143ec3de9c790d6ec1d128b9bb0f3f3f05cb944a91d7ee3ee3997  root/usr/lib/crtn.o

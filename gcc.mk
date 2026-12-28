@@ -1,6 +1,6 @@
 # From C3 to GCC 4.0.4, on x86-64. C3 translates GCC and binutils 2.17, these translate the C library musl 1.2.5 and themselves, and the result
 # does so once more, to the same bytes. linuxseed has the lists of steps and the program that runs them, under the GPL
-LINUXSEED_COMMIT := 2e5c9444568af603cd2c1b466eb776d9048dc5bf
+LINUXSEED_COMMIT := f703314a09a916b2332d1d54f45042083a964307
 LINUXSEED ?= $(if $(wildcard linuxseed/steps.sh),linuxseed,build/linuxseed-$(LINUXSEED_COMMIT))
 G := build/gcc
 W := $G/work
@@ -52,18 +52,18 @@ $G/bin/gcc: $W/made gcc/gcc.sh
 	chmod +x $@
 .PHONY: gcc
 gcc: $G/bin/gcc
-	cd $G && grep -v ' [gbm][a-z]*-[0-9.]*tar' $(abspath gcc/sha256) | sha256sum -c -
+	cd $G && grep '  [pl][a-z]*/' $(abspath gcc/sha256) | sha256sum -c -
 	$G/bin/gcc -O2 -o $G/hello gcc/hello.c
 	$G/hello | cmp - gcc/hello.expected
 	@echo "GCC 4.0.4, grown from the seed, translates itself to the same bytes. It is $G/bin/gcc"
 
 # One file with the sources of this repository, of fortseed and of the C library of fortrt, and the lists of linuxseed. Texts only
-RELEASE := 1.0.0
+RELEASE := 1.1.0
 .PHONY: archive
 archive: $(FORTSEED)/stage.mk $(FORTRT)/c/start.c $(LINUXSEED)/steps.sh
 	tar --format=ustar --mode='u=rwX,go=rX' --exclude=.git --exclude=.github --exclude=.gitignore --exclude=$(FORTSEED)/build --sort=name \
 		--owner=0 --group=0 --numeric-owner --mtime='2026-12-28 00:00Z' \
 		--transform='s,^$(FORTSEED),fortseed,;s,^$(FORTRT),fortrt,;s,^$(LINUXSEED),linuxseed,;s,^,cseed-$(RELEASE)/,' \
 		-cf - $$(git ls-files) $(FORTSEED) $(addprefix $(FORTRT)/,c LICENSE) \
-		$(addprefix $(LINUXSEED)/,README.md LICENSE steps steps.sh gcc-4.0.4 binutils-2.17 musl-1.2.5) | gzip -n9 > build/cseed-$(RELEASE).tar.gz
+		$(addprefix $(LINUXSEED)/,README.md LICENSE steps steps.sh gcc-4.0.4 binutils-2.17 musl-1.2.5 busybox-1.36.1 linux/init linux/build.sh linux/sources.sha256) | gzip -n9 > build/cseed-$(RELEASE).tar.gz
 	cd build && sha256sum cseed-$(RELEASE).tar.gz | tee cseed-$(RELEASE).tar.gz.sha256

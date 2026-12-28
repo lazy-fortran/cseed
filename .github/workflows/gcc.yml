@@ -1,0 +1,18 @@
+# From the seed to GCC 16.2, with the hashes of the build on another computer. Started by hand, it takes an hour or two
+name: GCC
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gcc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+      - run: sudo apt-get install -qy --no-install-recommends bzip2 && for one in gcc g++ cc c++ clang rustc go; do sudo rm -f $(which -a $one); done
+      - run: make -j4 gcc
+      - run: make -j4 c++
+      - if: failure()
+        run: tail -n 40 build/c++/root/work/*.log
