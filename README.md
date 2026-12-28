@@ -55,7 +55,16 @@ built in FortOS. `build/gcc/bin/gcc` finds its headers and its library itself an
 GCC 4.0.4 is written in C, newer versions in C++. [gxx.mk](gxx.mk) goes the usual way between them: 4.0.4 translates 4.7.4, the last series in C, whose C++ compiler translates 10.5, and this 16.2.
 C++ thus has no compiler of its own here, it grows from C.
 
-Programs in C and C++ can then be built the usual way, with `build/c++/bin` and `build/c++/root/usr/bin` first in `PATH`. Tested with Lua 5.5.1 and CPython 3.15.3.
+## Lua, Python and other programs in C
+
+```sh
+make lua       # Lua 5.5.1, build/lua/bin/lua
+make python    # CPython 3.15.3, build/python/bin/python3
+make shell     # a shell with gcc, g++, make and the other programs from the seed, and nothing else, for your own builds
+```
+
+[more.mk](more.mk) builds both the usual way, with GCC 16.2 and the programs of its folder, in one or two minutes. They are static programs. This Python has no `pip`, `ssl` and `ctypes`, because these need OpenSSL or
+libraries that are loaded at run time. A Lua in Lua and a Python in Python, without C, are the aim of [luaseed](https://github.com/lazy-fortran/luaseed) and [pyseed](https://github.com/lazy-fortran/pyseed).
 
 These versions need `make`, a shell, `sed`, bison and more. GCC 4.0.4 builds them first. Everything then runs in a folder that holds only programs grown from the seed, so no program of your computer takes part, only its kernel.
 `unshare` enters the folder without the rights of root. Ubuntu forbids that from version 23.10 on, until `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0`.
@@ -92,7 +101,7 @@ Licensed under [MIT](LICENSE-MIT) or the [GPL](LICENSE-GPL-3) from version 3 on,
 
 ## Origin
 
-Everything here was written for this project, by Christopher Albert with the help of AI programs. No code was copied or translated from another compiler. [Origin, prior art and licences](https://github.com/lazy-fortran/fortseed/blob/main/docs/origin.md) names the projects that built compilers from a few bytes before, above all [stage0](https://github.com/oriansj/stage0-posix), [GNU Mes](https://www.gnu.org/software/mes/) and [live-bootstrap](https://github.com/fosslinux/live-bootstrap), and the ideas that come from them. The order of the versions of GCC follows live-bootstrap. The programs that are downloaded keep their licences, also in what is built from them: GCC, binutils and the other programs of GNU (GPL or LGPL), BusyBox (GPL 2 only), TinyCC (LGPL), musl (MIT).
+Everything here was written for this project, by Christopher Albert with the help of AI programs. No code was copied or translated from another compiler. [Origin, prior art and licences](https://github.com/lazy-fortran/fortseed/blob/main/docs/origin.md) names the projects that built compilers from a few bytes before, above all [stage0](https://github.com/oriansj/stage0-posix), [GNU Mes](https://www.gnu.org/software/mes/) and [live-bootstrap](https://github.com/fosslinux/live-bootstrap), and the ideas that come from them. The order of the versions of GCC follows live-bootstrap. The programs that are downloaded keep their licences, also in what is built from them: GCC, binutils and the other programs of GNU (GPL or LGPL), BusyBox (GPL 2 only), TinyCC (LGPL), musl and Lua (MIT), CPython (PSF).
 Programs that you translate with GCC are yours: the licence of its library has an exception for them. Whoever passes on the built programs has to follow their licences, for GCC and BusyBox also with their sources.
 
 ## No warranty, no liability

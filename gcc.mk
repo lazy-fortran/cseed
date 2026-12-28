@@ -58,7 +58,7 @@ gcc: $G/bin/gcc
 	@echo "GCC 4.0.4, grown from the seed, translates itself to the same bytes. It is $G/bin/gcc"
 
 # One file with the sources of this repository, of fortseed and of the C library of fortrt, and the lists of linuxseed. Texts only
-RELEASE := 1.1.1
+RELEASE := 1.1.2
 .PHONY: archive
 archive: $(FORTSEED)/stage.mk $(FORTRT)/c/start.c $(LINUXSEED)/steps.sh
 	tar --format=ustar --mode='u=rwX,go=rX' --exclude=.git --exclude=.github --exclude=.gitignore --exclude=$(FORTSEED)/build --sort=name \
