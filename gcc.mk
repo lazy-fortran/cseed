@@ -5,7 +5,7 @@ LINUXSEED ?= $(if $(wildcard linuxseed/steps.sh),linuxseed,build/linuxseed-$(LIN
 G := build/gcc
 W := $G/work
 SOURCES_OF_GCC := gcc-4.0.4.tar.bz2 binutils-2.17.tar.bz2 musl-1.2.5.tar.gz
-FROM_GNU = https://ftp.gnu.org/gnu/$(firstword $(subst -, ,$(@F)))
+FROM_GNU = https://ftpmirror.gnu.org/$(firstword $(subst -, ,$(@F)))
 
 build/linuxseed-$(LINUXSEED_COMMIT)/steps.sh:
 	@mkdir -p $(@D)
@@ -18,7 +18,7 @@ $G/binutils-2.17.tar.bz2: FROM = $(FROM_GNU)
 $G/musl-1.2.5.tar.gz: FROM = https://musl.libc.org/releases
 $(SOURCES_OF_GCC:%=$G/%):
 	@mkdir -p $(@D)
-	curl -fsSL -o $@.new $(FROM)/$(@F)
+	curl -fsSL --retry 5 --retry-all-errors -o $@.new $(FROM)/$(@F)
 	grep ' $(@F)$$' gcc/sha256 | sed 's|  .*|  $@.new|' | sha256sum -c -
 	mv $@.new $@
 

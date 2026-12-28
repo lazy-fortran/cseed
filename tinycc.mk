@@ -6,7 +6,7 @@ T_NAMES := -DONE_SOURCE=1 -DTCC_TARGET_X86_64 -DCONFIG_TCC_STATIC -DCONFIG_TCCBO
 T_FOLDERS := -nostdinc -I lib/tcc/include -I library/include
 $T.tar.bz2:
 	@mkdir -p $(@D)
-	curl -fsSL -o $@.new https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2
+	curl -fsSL --retry 5 --retry-all-errors -o $@.new https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2
 	echo "$(TINYCC_SHA256)  $@.new" | sha256sum -c -
 	mv $@.new $@
 $T/tcc.c: $T.tar.bz2 $(FORTRT)/c/start.c

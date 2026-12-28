@@ -6,7 +6,7 @@ build/more/lua-5.5.1.tar.gz: FROM = https://www.lua.org/ftp
 build/more/Python-3.15.3.tar.xz: FROM = https://www.python.org/ftp/python/3.15.3
 $(MORE:%=build/more/%):
 	@mkdir -p $(@D)
-	curl -fsSL -o $@.new $(FROM)/$(@F)
+	curl -fsSL --retry 5 --retry-all-errors -o $@.new $(FROM)/$(@F)
 	grep ' $(@F)$$' gcc/sha256 | sed 's|  .*|  $@.new|' | sha256sum -c -
 	mv $@.new $@
 

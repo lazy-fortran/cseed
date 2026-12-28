@@ -14,7 +14,7 @@ $X/sources/flex-2.6.4.tar.gz: FROM = https://github.com/westes/flex/releases/dow
 $X/sources/busybox-1.36.1.tar.bz2: FROM = https://busybox.net/downloads
 $(SOURCES_OF_GXX:%=$X/sources/%): $(LINUXSEED)/steps.sh
 	@mkdir -p $(@D)
-	curl -fsSL -o $@.new $(FROM)/$(@F)
+	curl -fsSL --retry 5 --retry-all-errors -o $@.new $(FROM)/$(@F)
 	cat gcc/sha256 $(LINUXSEED)/linux/sources.sha256 | grep ' $(@F)$$' | sed 's|  .*|  $@.new|' | sha256sum -c -
 	mv $@.new $@
 
