@@ -1,13 +1,5 @@
 # Plan
 
-## Release 1.1.3
-
-`make gcc` of release 1.1.2 stops on a current Ubuntu with `tar: lib/libc.a: Cannot open: Invalid cross-device link`, because newer versions of `tar` do not write through links. The branch `tar-links` takes the repaired steps of linuxseed. It
-also says at the beginning of `make c++` if the system forbids `unshare`.
-
-1. The [workflow GCC](https://github.com/lazy-fortran/cseed/actions/workflows/gcc.yml) has to pass on this branch, with the same hashes on Ubuntu.
-2. Merge, release 1.1.3, and its hash in `site/get` of [seed](https://github.com/lazy-fortran/seed).
-
 ## `cc`, a complete C compiler
 
 Aim: all of C23 with preprocessor and library, written in C in this repository. Today C3 knows C90 and what GCC 4.0.4 and TinyCC use of C99 and GNU C.
