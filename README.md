@@ -95,6 +95,8 @@ The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a
 bytes, so a hidden error in one of the two ways would show. `tests/`
 holds programs, in `tests/c1/` those for C1, whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped.
 
+The [plan](docs/plan.md) has the next release and `cc`, a complete C compiler of our own.
+
 Rules that all languages share: [fortseed](https://github.com/lazy-fortran/fortseed#rules-for-all-of-them).
 
 Licensed under [MIT](LICENSE-MIT) or the [GPL](LICENSE-GPL-3) from version 3 on, the licence of GCC, as you like (`MIT OR GPL-3.0-or-later`). MIT applies unless you choose the other one.
