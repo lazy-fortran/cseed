@@ -5,11 +5,9 @@ GCC for C and C++, built from a few bytes. No other compiler is needed.
 ```sh
 make -j8 gcc    # Linux on x86-64: GCC 4.0.4 for C, build/gcc/bin/gcc
 make -j8 c++    # and on to GCC 16.2 for C and C++, build/c++/bin/gcc and g++
-make lua        # Lua 5.5.1, built by this GCC, build/lua/bin/lua
-make python     # CPython 3.15.3, built by this GCC, build/python/bin/python3
 ```
 
-`make c++` takes 20 minutes with 32 threads and needs up to 4 GB on the disk. `JOBS=8` limits the number of programs that run at the same time.
+`make c++` takes 20 minutes with 16 cores and needs up to 4 GB on the disk. `JOBS=8` limits the number of programs that run at the same time.
 
 | Step | Written in | Translates | State |
 |---|---|---|---|
@@ -19,7 +17,6 @@ make python     # CPython 3.15.3, built by this GCC, build/python/bin/python3
 | C3, [c3/](c3) | C, 4,400 lines | C as GCC 4.0.4 and TinyCC use it, itself | runs, translates itself |
 | GCC 4.0.4, downloaded | C | C | builds itself, with the bytes of the way through ffc |
 | GCC 4.7.4, 10.5, 16.2, downloaded | C, then C++ | C and C++ | 16.2 builds itself, to the same bytes |
-| Lua 5.5.1, CPython 3.15.3, downloaded | C | Lua, Python | run |
 
 [ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other. Both were run inside [FortOS](https://github.com/lazy-fortran/fortos) from the seed on,
 with the lists of [linuxseed](https://github.com/lazy-fortran/linuxseed): GCC 4.0.4, binutils 2.17 and musl 1.2.5, then the same programs translated by this GCC, then once more by the result. All programs and libraries
@@ -58,13 +55,10 @@ built in FortOS. `build/gcc/bin/gcc` finds its headers and its library itself an
 GCC 4.0.4 is written in C, newer versions in C++. [gxx.mk](gxx.mk) goes the usual way between them: 4.0.4 translates 4.7.4, the last series in C, whose C++ compiler translates 10.5, and this 16.2.
 C++ thus has no compiler of its own here, it grows from C.
 
+Programs in C and C++ can then be built the usual way, with `build/c++/bin` and `build/c++/root/usr/bin` first in `PATH`. Tested with Lua 5.5.1 and CPython 3.15.3.
+
 These versions need `make`, a shell, `sed`, bison and more. GCC 4.0.4 builds them first. Everything then runs in a folder that holds only programs grown from the seed, so no program of your computer takes part, only its kernel.
 `unshare` enters the folder without the rights of root. Ubuntu forbids that from version 23.10 on, until `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0`.
-
-## Lua and Python
-
-[more.mk](more.mk) builds them the usual way, with GCC 16.2 and the programs of its folder. Both are static programs. This Python has no `pip`, `ssl` and `ctypes`, because these need OpenSSL or libraries that are loaded at run time.
-Other programs in C can be built in the same way: `build/c++/bin` holds `gcc` and `g++`, `build/c++/root/usr/bin` the other programs.
 
 ## Sources
 
@@ -98,7 +92,7 @@ Licensed under [MIT](LICENSE-MIT) or the [GPL](LICENSE-GPL-3) from version 3 on,
 
 ## Origin
 
-Everything here was written for this project, by Christopher Albert with the help of AI programs. No code was copied or translated from another compiler. [Origin, prior art and licences](https://github.com/lazy-fortran/fortseed/blob/main/docs/origin.md) names the projects that built compilers from a few bytes before, above all [stage0](https://github.com/oriansj/stage0-posix), [GNU Mes](https://www.gnu.org/software/mes/) and [live-bootstrap](https://github.com/fosslinux/live-bootstrap), and the ideas that come from them. The order of the versions of GCC follows live-bootstrap. The programs that are downloaded keep their licences, also in what is built from them: GCC, binutils and the other programs of GNU (GPL or LGPL), BusyBox (GPL 2 only), TinyCC (LGPL), musl and Lua (MIT), CPython (PSF).
+Everything here was written for this project, by Christopher Albert with the help of AI programs. No code was copied or translated from another compiler. [Origin, prior art and licences](https://github.com/lazy-fortran/fortseed/blob/main/docs/origin.md) names the projects that built compilers from a few bytes before, above all [stage0](https://github.com/oriansj/stage0-posix), [GNU Mes](https://www.gnu.org/software/mes/) and [live-bootstrap](https://github.com/fosslinux/live-bootstrap), and the ideas that come from them. The order of the versions of GCC follows live-bootstrap. The programs that are downloaded keep their licences, also in what is built from them: GCC, binutils and the other programs of GNU (GPL or LGPL), BusyBox (GPL 2 only), TinyCC (LGPL), musl (MIT).
 Programs that you translate with GCC are yours: the licence of its library has an exception for them. Whoever passes on the built programs has to follow their licences, for GCC and BusyBox also with their sources.
 
 ## No warranty, no liability

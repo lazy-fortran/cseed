@@ -19,4 +19,4 @@ build/host: c2.c host.c
 	@mkdir -p build
 	$(CC) -O2 -w -o $@ $^
 
-include c3.mk tinycc.mk gcc.mk gxx.mk more.mk
+include c3.mk tinycc.mk gcc.mk gxx.mk
