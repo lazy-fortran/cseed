@@ -1,5 +1,7 @@
 # Plan
 
+The next version of linuxseed already has `library/time.c` in its lists. The line in `gcc.mk` that adds it goes when `LINUXSEED_COMMIT` is raised.
+
 ## `cc`, a complete C compiler
 
 Aim: all of C23 with preprocessor and library, written in C in this repository. Today C3 knows C90 and what GCC 4.0.4 and TinyCC use of C99 and GNU C.
