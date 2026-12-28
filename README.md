@@ -56,7 +56,7 @@ Open: programs of more than 1 MB on RISC-V, where a call does not reach further.
 
 Rules that all languages share: [fortseed](https://github.com/lazy-fortran/fortseed#rules-for-all-of-them).
 
-Licensed under [MIT](LICENSE-MIT) or the [GPL](LICENSE-GPL-3) from version 3 on, the licence of GCC, as you like (`MIT OR GPL-3.0-or-later`).
+Licensed under [MIT](LICENSE-MIT) or the [GPL](LICENSE-GPL-3) from version 3 on, the licence of GCC, as you like (`MIT OR GPL-3.0-or-later`). MIT applies unless you choose the other one.
 
 ## No warranty, no liability
 
