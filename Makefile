@@ -1,7 +1,8 @@
 # Fetches fortseed at a fixed commit and uses its rules. C2 is built from the seed. Another C compiler builds it for comparison only.
 #   make -j4 test                 ARCH=riscv64 or ARCH=aarch64 for another processor, with qemu-user
 FORTSEED_COMMIT := 87eb15e18eb1d1776961c16da395f44a25553b8d
-FORTSEED ?= build/fortseed-$(FORTSEED_COMMIT)
+# The archive of a release contains it already, as it does fortrt and linuxseed
+FORTSEED ?= $(if $(wildcard fortseed/stage.mk),fortseed,build/fortseed-$(FORTSEED_COMMIT))
 FIRST := c1
 STAGE := c2
 SOURCES := c2.c
@@ -18,4 +19,4 @@ build/host: c2.c host.c
 	@mkdir -p build
 	$(CC) -O2 -w -o $@ $^
 
-include c3.mk tinycc.mk
+include c3.mk tinycc.mk gcc.mk

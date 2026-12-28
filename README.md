@@ -1,6 +1,10 @@
 # cseed
 
-A C compiler that builds itself from a few bytes, on the way to GCC. No other C compiler is needed.
+GCC 4.0.4, built from a few bytes. No other C compiler is needed.
+
+```sh
+make -j8 gcc    # Linux on x86-64, about six minutes. The result is build/gcc/bin/gcc
+```
 
 | Step | Written in | Translates | State |
 |---|---|---|---|
@@ -36,6 +40,12 @@ It knows C90 and what the two programs use of C99 and GNU C: `long long`, `inlin
 - `#pragma checked` checks the index of arrays whose length is known, not of arrays that are arguments.
 - Rejected are functions inside of functions, statements as expressions, compound literals, complex numbers and vectors.
 
+## GCC
+
+[gcc.mk](gcc.mk) downloads GCC 4.0.4, binutils 2.17 and the C library musl 1.2.5 and compares them with [gcc/sha256](gcc/sha256). C3 translates GCC and binutils. These translate musl and themselves,
+and the result does so again, to the same bytes. The steps are lists in [linuxseed](https://github.com/lazy-fortran/linuxseed). `cc1`, the compiler proper of GCC, has the same bytes as the one
+built in FortOS. `build/gcc/bin/gcc` finds its headers and its library itself and makes static programs. C++ comes with the later versions in linuxseed.
+
 ## TinyCC as a test
 
 TinyCC 0.9.27 is a large program that GCC does not need, but that shows errors within seconds. The Makefile downloads it and repairs two places of its linker with `sed`. C3 translates it, this TinyCC translates itself,
@@ -44,6 +54,7 @@ and the result does so once more. Both object files are equal, on every processo
 ## Run it
 
 ```sh
+make -j8 gcc                  # GCC 4.0.4 with its C library, on x86-64
 make -j4 test                 # for this computer: x86-64, ARM64 (aarch64) or RISC-V (riscv64)
 make -j4 test ARCH=riscv64    # for another processor, with qemu-user
 ```
