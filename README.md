@@ -11,8 +11,8 @@ A C compiler that builds itself from a few bytes, on the way to GCC. No other C 
 | GCC 4.0.4, downloaded, then newer ones | C | C and C++ | builds itself, with the bytes of the way through ffc |
 
 [ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other. Both were run inside [FortOS](https://github.com/lazy-fortran/fortos) from the seed on,
-with the lists of [fortos-gnu](https://github.com/lazy-fortran/fortos-gnu): GCC 4.0.4, binutils 2.17 and musl 1.2.5, then the same programs translated by this GCC, then once more by the result. All programs and libraries
-are the same byte for byte, on both ways. From there fortos-gnu goes on to GCC 10.5, GCC 15.3 and Linux.
+with the lists of [linuxseed](https://github.com/lazy-fortran/linuxseed): GCC 4.0.4, binutils 2.17 and musl 1.2.5, then the same programs translated by this GCC, then once more by the result. All programs and libraries
+are the same byte for byte, on both ways. From there linuxseed goes on to GCC 10.5, GCC 15.3 and Linux.
 
 ## C1
 
