@@ -1,6 +1,6 @@
 # From C3 to GCC 4.0.4, on x86-64. C3 translates GCC and binutils 2.17, these translate the C library musl 1.2.5 and themselves, and the result
 # does so once more, to the same bytes. linuxseed has the lists of steps and the program that runs them, under the GPL
-LINUXSEED_COMMIT := f703314a09a916b2332d1d54f45042083a964307
+LINUXSEED_COMMIT := 4611e884055f563ed8aa5e5ac66042a89c6388a6
 LINUXSEED ?= $(if $(wildcard linuxseed/steps.sh),linuxseed,build/linuxseed-$(LINUXSEED_COMMIT))
 G := build/gcc
 W := $G/work
