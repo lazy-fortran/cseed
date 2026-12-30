@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
       - run: sudo apt-get install -qy --no-install-recommends bzip2 && for one in gcc g++ cc c++ clang rustc go; do sudo rm -f $(which -a $one); done
-      - run: make -j4 gcc
-      - run: make -j4 c++
+      - run: sh bootstrap.sh gcc
+      - run: sh bootstrap.sh c++
       - if: failure()
         run: tail -n 40 build/c++/root/work/*.log

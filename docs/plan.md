@@ -1,6 +1,6 @@
 # Plan
 
-The next version of linuxseed already has `library/time.c` in its lists. The line in `gcc.mk` that adds it goes when `LINUXSEED_COMMIT` is raised.
+The next version of linuxseed already has `library/time.c` in its lists. The line in `gcc/by_c3.sh` that adds it goes when the commit of linuxseed in `fpm.toml` is raised.
 
 ## `cc`, a complete C compiler
 

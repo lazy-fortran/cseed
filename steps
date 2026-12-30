@@ -1,4 +1,4 @@
-! From the seed to C3 inside FortOS, by its program for lists of steps. The Makefile does the same on Linux.
+! From the seed to C3 inside FortOS, by its program for lists of steps. bootstrap.sh does the same on Linux.
 ! C3 then stands in the place of the C mode of ffc: the step "compile" uses it
 translate bin/a1 seed fortseed/x86_64/a1.hex
 translate bin/a2 a1 fortseed/x86_64/instructions.a1 fortseed/a2.a2 fortseed/x86_64/table.a2

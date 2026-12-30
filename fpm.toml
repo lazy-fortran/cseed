@@ -1,0 +1,61 @@
+name = "cseed"
+version = "1.2.0"
+license = "MIT OR GPL-3.0-or-later"
+description = "Tests of the C compilers from the seed. sh bootstrap.sh builds them, and the tests call it"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[dependencies]
+fortseed = { git = "https://github.com/lazy-fortran/fortseed.git", rev = "364e948ca0685896377d4cafeda76b985492fe1b" }
+
+[[test]]
+name = "stage_2"
+source-dir = "test"
+main = "stage_2.f90"
+
+[[test]]
+name = "stage_3"
+source-dir = "test"
+main = "stage_3.f90"
+
+[[test]]
+name = "tinycc"
+source-dir = "test"
+main = "tinycc.f90"
+
+# The C library of fortrt, which C3 translates, and the steps to GCC. bootstrap.sh fetches them
+[extra.cseed]
+fortrt = { git = "https://github.com/lazy-fortran/fortrt.git", rev = "d159eccca66ad960d40991752422985affaa5679" }
+linuxseed = { git = "https://github.com/lazy-fortran/linuxseed.git", rev = "4611e884055f563ed8aa5e5ac66042a89c6388a6" }
+
+[extra.fo]
+test-timeout = 600
+
+# fo reuses a passed test only while these stay the same
+[[extra.fo.inputs]]
+path = "tests"
+kind = "directory"
+role = "test-fixture"
+[[extra.fo.inputs]]
+path = "c3"
+kind = "directory"
+role = "test-fixture"
+[[extra.fo.inputs]]
+path = "c1.f90"
+kind = "file"
+role = "test-fixture"
+[[extra.fo.inputs]]
+path = "c2.c"
+kind = "file"
+role = "test-fixture"
+[[extra.fo.inputs]]
+path = "host.c"
+kind = "file"
+role = "test-fixture"
+[[extra.fo.inputs]]
+path = "bootstrap.sh"
+kind = "file"
+role = "test-fixture"
