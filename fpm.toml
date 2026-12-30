@@ -28,7 +28,7 @@ main = "tinycc.f90"
 
 # The C library of fortrt, which C3 translates, and the steps to GCC. bootstrap.sh fetches them
 [extra.cseed]
-fortrt = { git = "https://github.com/lazy-fortran/fortrt.git", rev = "9b6de9b3e7b360a695cd523cc8ee134cb2085930" }
+fortrt = { git = "https://github.com/lazy-fortran/fortrt.git", rev = "714d128e0900f0f5f630370048ffa185cc33aab5" }
 linuxseed = { git = "https://github.com/lazy-fortran/linuxseed.git", rev = "1373da3cabea5cb1454a9899f9a399f35275d822" }
 
 [extra.fo]
