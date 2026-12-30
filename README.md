@@ -18,7 +18,7 @@ make -j8 c++    # and on to GCC 16.2 for C and C++, build/c++/bin/gcc and g++
 | GCC 4.0.4, downloaded | C | C | builds itself, with the bytes of the way through ffc |
 | GCC 4.7.4, 10.5, 16.2, downloaded | C, then C++ | C and C++ | 16.2 builds itself, to the same bytes |
 
-[ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other. Both were run inside [FortOS](https://github.com/lazy-fortran/fortos) from the seed on,
+[ffc](https://github.com/lazy-fortran/ffc) goes from Fortran to GCC 4.0.4. cseed does the same with C alone, so each way checks the other. Both were run inside FortOS from the seed on,
 with the lists of [linuxseed](https://github.com/lazy-fortran/linuxseed): GCC 4.0.4, binutils 2.17 and musl 1.2.5, then the same programs translated by this GCC, then once more by the result. All programs and libraries
 are the same byte for byte, on both ways. From there linuxseed goes on to Linux.
 
@@ -38,7 +38,7 @@ It knows C90 and what the two programs use of C99 and GNU C: `long long`, `inlin
 `preprocessor`, `types`, `output`, `expressions`, `declarations`, `statements`, `main` and are one text for C2.
 
 - Input is one C file, or a `tar` archive. Its first file then holds the commands: `-I FOLDER`, `-D NAME=VALUE`, names of C files, `-N` to forget folders and definitions, `-E` for the tokens behind the preprocessor. Output is A2.
-- [steps](steps) builds C3 from the seed inside [FortOS](https://github.com/lazy-fortran/fortos), where it can translate GCC in the place of ffc.
+- [steps](steps) builds C3 from the seed inside FortOS, where it can translate GCC in the place of ffc.
 - The C library is that of [fortrt](https://github.com/lazy-fortran/fortrt), downloaded at a fixed commit.
 - A2 has no real numbers, so `numbers.c` calculates them with whole numbers. It is a part of C3, and `#pragma runtime` makes it a part of the runtime of all other programs. `long double` takes 16 bytes as usual, but is calculated with 53 bits instead of 64.
 - `#pragma checked` checks the index of arrays whose length is known, not of arrays that are arguments.
