@@ -3,11 +3,11 @@
 GCC for C and C++, built from a few bytes. No other compiler is needed.
 
 ```sh
-make -j8 gcc    # Linux on x86-64: GCC 4.0.4 for C, build/gcc/bin/gcc
-make -j8 c++    # and on to GCC 16.2 for C and C++, build/c++/bin/gcc and g++
+sh bootstrap.sh gcc    # Linux on x86-64: GCC 4.0.4 for C, build/gcc/bin/gcc
+sh bootstrap.sh c++    # and on to GCC 16.2 for C and C++, build/c++/bin/gcc and g++
 ```
 
-`make c++` takes 20 minutes with 16 cores and needs up to 4 GB on the disk. `JOBS=8` limits the number of programs that run at the same time.
+`sh bootstrap.sh c++` takes 20 minutes with 16 cores and needs up to 4 GB on the disk. `JOBS=8` limits the number of programs that run at the same time.
 
 | Step | Written in | Translates | State |
 |---|---|---|---|
@@ -46,24 +46,24 @@ It knows C90 and what the two programs use of C99 and GNU C: `long long`, `inlin
 
 ## GCC
 
-[gcc.mk](gcc.mk) downloads GCC 4.0.4, binutils 2.17 and the C library musl 1.2.5 and compares them with [gcc/sha256](gcc/sha256). C3 translates GCC and binutils. These translate musl and themselves,
+[gcc/by_c3.sh](gcc/by_c3.sh) downloads GCC 4.0.4, binutils 2.17 and the C library musl 1.2.5 and compares them with [gcc/sha256](gcc/sha256). C3 translates GCC and binutils. These translate musl and themselves,
 and the result does so again, to the same bytes. The steps are lists in [linuxseed](https://github.com/lazy-fortran/linuxseed). `cc1`, the compiler proper of GCC, has the same bytes as the one
 built in FortOS. `build/gcc/bin/gcc` finds its headers and its library itself and makes static programs.
 
 ## C++
 
-GCC 4.0.4 is written in C, newer versions in C++. [gxx.mk](gxx.mk) goes the usual way between them: 4.0.4 translates 4.7.4, the last series in C, whose C++ compiler translates 10.5, and this 16.2.
+GCC 4.0.4 is written in C, newer versions in C++. [gcc/cxx.sh](gcc/cxx.sh) goes the usual way between them: 4.0.4 translates 4.7.4, the last series in C, whose C++ compiler translates 10.5, and this 16.2.
 C++ thus has no compiler of its own here, it grows from C.
 
 ## Lua, Python and other programs in C
 
 ```sh
-make lua       # Lua 5.5.1, build/lua/bin/lua
-make python    # CPython 3.15.3, build/python/bin/python3
-make shell     # a shell with gcc, g++, make and the other programs from the seed, and nothing else, for your own builds
+sh bootstrap.sh lua       # Lua 5.5.1, build/lua/bin/lua
+sh bootstrap.sh python    # CPython 3.15.3, build/python/bin/python3
+sh bootstrap.sh shell     # a shell with gcc, g++, make and the other programs from the seed, and nothing else, for your own builds
 ```
 
-[more.mk](more.mk) builds both the usual way, with GCC 16.2 and the programs of its folder, in one or two minutes. They are static programs. This Python has no `pip`, `ssl` and `ctypes`, because these need OpenSSL or
+[gcc/more.sh](gcc/more.sh) builds both the usual way, with GCC 16.2 and the programs of its folder, in one or two minutes. They are static programs. This Python has no `pip`, `ssl` and `ctypes`, because these need OpenSSL or
 libraries that are loaded at run time. A Lua in Lua and a Python in Python, without C, are the aim of [luaseed](https://github.com/lazy-fortran/luaseed) and [pyseed](https://github.com/lazy-fortran/pyseed).
 
 These versions need `make`, a shell, `sed`, bison and more. GCC 4.0.4 builds them first. Everything then runs in a folder that holds only programs grown from the seed, so no program of your computer takes part, only its kernel.
@@ -73,27 +73,26 @@ These versions need `make`, a shell, `sed`, bison and more. GCC 4.0.4 builds the
 
 Every compiler, assembler, linker and library in the result is translated here from source. This remains:
 
-- The kernel and, up to GCC 4.0.4, the shell, `make`, `tar`, `sed` and `curl` are those of your computer. They translate nothing.
+- The kernel and, up to GCC 4.0.4, the shell, `tar`, `sed` and `curl` are those of your computer. They translate nothing.
 - The archives of GNU contain C files that other programs have written, for example the parser of GCC 4.0.4 by bison, and the scripts `configure`. They are texts that one can read and they are used as they are.
 - Some archives contain translated files as data for tests of languages that are not built here. No step reads them.
 
 ## TinyCC as a test
 
-TinyCC 0.9.27 is a large program that GCC does not need, but that shows errors within seconds. The Makefile downloads it and repairs two places of its linker with `sed`. C3 translates it, this TinyCC translates itself,
+TinyCC 0.9.27 is a large program that GCC does not need, but that shows errors within seconds. The test [test/tinycc.f90](test/tinycc.f90) downloads it and repairs two places of its linker with `sed`. C3 translates it, this TinyCC translates itself,
 and the result does so once more. Both object files are equal, on every processor, and on x86-64 equal to that of a TinyCC built by the usual compiler.
 
 ## Run it
 
 ```sh
-make -j8 gcc                  # GCC 4.0.4 with its C library, on x86-64
-make -j8 c++                  # GCC 16.2 for C and C++, on x86-64
-make -j4 test                 # for this computer: x86-64, ARM64 (aarch64) or RISC-V (riscv64)
-make -j4 test ARCH=riscv64    # for another processor, with qemu-user
+sh bootstrap.sh            # C1, C2 and C3 for this computer: x86-64, ARM64 (aarch64) or RISC-V (riscv64), into build/x86_64
+sh bootstrap.sh riscv64    # for another processor, with qemu-user
+fo test                    # tests this processor and all others that qemu-user runs here
 ```
 
-The Makefile downloads [fortseed](https://github.com/lazy-fortran/fortseed) at a fixed commit and builds C1, C2, C3, and the last two again with themselves. The test also builds C2 and C3 with the usual C compiler. These have to write the same
+`bootstrap.sh` downloads [fortseed](https://github.com/lazy-fortran/fortseed) at the commit in `fpm.toml` and builds C1, C2, C3, and the last two again with themselves. The test also builds C2 and C3 with the usual C compiler. These have to write the same
 bytes, so a hidden error in one of the two ways would show. `tests/`
-holds programs, in `tests/c1/` those for C1, whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped.
+holds programs, in `tests/c1/` those for C1, whose output comes from the usual compiler (`NAME.expected`), and programs that must be rejected or stopped. The tests are written in Fortran and run with [fo](https://github.com/lazy-fortran/fo) or fpm.
 
 The [plan](docs/plan.md) has the next release and `cc`, a complete C compiler of our own.
 
