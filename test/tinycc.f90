@@ -26,8 +26,9 @@ contains
 
   subroutine get_source()
     if (.not. runs('test -f '//t//'.tar.bz2')) then
-      call run('curl -fsSL --retry 5 --retry-all-errors -o '//t//'.new '// &
-               'https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2')
+      call run('for place in https://mirror.netcologne.de/savannah https://download-mirror.savannah.gnu.org/releases '// &
+               'https://ftp.cc.uoc.gr/mirrors/nongnu.org https://download.savannah.gnu.org/releases; do '// &
+               'curl -fsSL --retry 2 --retry-all-errors -m 60 -o '//t//'.new $place/tinycc/tcc-0.9.27.tar.bz2 && exit; done; exit 1')
       call run('echo "'//hash//'  '//t//'.new" | sha256sum -c - && mv '//t//'.new '//t//'.tar.bz2')
     end if
     tree = here//'/'//t
